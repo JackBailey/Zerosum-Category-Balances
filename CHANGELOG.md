@@ -1,3 +1,15 @@
+# [1.3.0](https://github.com/JackBailey/Zerosum-Category-Balances/compare/v1.2.1...v1.3.0) (2026-12-01)
+
+
+### Bug Fixes
+
+* Update API Endpoints ([978b2c0](https://github.com/JackBailey/Zerosum-Category-Balances/commit/978b2c0d2df24d4b2ca1711d75eed041ded70a55))
+
+
+### Features
+
+* Handle budget data loading errors ([54198d0](https://github.com/JackBailey/Zerosum-Category-Balances/commit/54198d0f7816e8430d4fb0923e6b77e2f5471f04))
+
 ## [1.2.1](https://github.com/JackBailey/Zerosum-Category-Balances/compare/v1.2.0...v1.2.1) (2026-11-01)
 
 
