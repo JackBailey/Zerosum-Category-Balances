@@ -1,5 +1,5 @@
 const api = globalThis.browser ?? globalThis.chrome;
-const API_BASE_URL = "https://api.zerosumapp.com/api/v1";
+const API_BASE_URL = "https://my.zerosumapp.com/api/v1";
 
 const fetchJson = async (path) => {
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -106,9 +106,7 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
     Promise.all([
         fetchJson(`/budgets/${encodeURIComponent(message.budgetId)}/accounts`),
         fetchJson(`/budgets/${encodeURIComponent(message.budgetId)}/meta`),
-        fetchJson(
-            `/budgets/${encodeURIComponent(message.budgetId)}/data`,
-        ).catch(() => null),
+        fetchJson(`/budgets/${encodeURIComponent(message.budgetId)}/data`),
     ])
         .then(([accounts, meta, budget]) =>
             sendResponse({ ok: true, accounts, meta, budget }),

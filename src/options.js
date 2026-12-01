@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://api.zerosumapp.com/api/v1";
+const API_BASE_URL = "https://my.zerosumapp.com/api/v1";
 const extensionApi = globalThis.browser ?? globalThis.chrome;
 const STORAGE_KEYS = {
     groups: "accountGroups",
@@ -340,7 +340,10 @@ const findArray = (payload, names) => {
 };
 
 const ZSBudgets = {
-    list: async () => findArray(await fetchJson("/budgets"), ["budgets"]) ?? [],
+    list: async () => {
+        const profile = await fetchJson("/me/profile");
+        return Array.isArray(profile?.budgets) ? profile.budgets : [];
+    },
 };
 
 const ZSAccounts = {

@@ -19,7 +19,7 @@
     },
     "host_permissions": [
         "https://my.zerosumapp.com/budget/*",
-        "https://api.zerosumapp.com/*"
+        "https://my.zerosumapp.com/api/*"
     ],
     "optional_host_permissions": ["https://*/"],
     "update_url": "https://github.com/JackBailey/Zerosum-Category-Balances/releases/latest/download/zerosum-category-balances.xml"

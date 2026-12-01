@@ -29,6 +29,7 @@ const waitForElement = (selector, callback) => {
 };
 
 const extensionApi = globalThis.browser ?? globalThis.chrome;
+const API_BASE_URL = "https://my.zerosumapp.com/api/v1";
 
 const formatCurrency = (cents) =>
     `£${(Number(cents || 0) / 100).toLocaleString("en-GB", {
@@ -168,6 +169,7 @@ const normaliseLiveData = (accountsPayload, metaPayload, budgetPayload) => {
 };
 
 const createTransfer = async (
+    budgetId,
     transfer,
     sourceAccountId,
     destinationAccountId,
@@ -180,24 +182,23 @@ const createTransfer = async (
     button.disabled = true;
     button.textContent = "Creating…";
     try {
+        const id = createUuidV7();
         const response = await fetch(
-            "https://api.zerosumapp.com/trpc/budget.accounts.transactions.create?batch=1",
+            `${API_BASE_URL}/budgets/${encodeURIComponent(budgetId)}/transactions`,
             {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    0: {
-                        json: {
-                            accountId: sourceAccountId,
-                            amount: -Math.abs(Math.round(transfer.amount)),
-                            cleared: false,
-                            date: new Date().toISOString().slice(0, 10),
-                            note: "#created-by-zcb",
-                            id: createUuidV7(),
-                            transferAccountId: destinationAccountId,
-                        },
-                    },
+                    accountId: sourceAccountId,
+                    date: new Date().toISOString().slice(0, 10),
+                    amount: -Math.abs(Math.round(transfer.amount)),
+                    cleared: false,
+                    note: "#created-by-zcb",
+                    transferAccountId: destinationAccountId,
+                    id,
+                    transferCounterpartId: createUuidV7(),
+                    isSplit: false,
                 }),
             },
         );
@@ -471,7 +472,13 @@ const showCategoryGroups = async ({ attach = true } = {}) => {
                         : "No account";
                 button.disabled = !fromAccounts.length || !toAccounts.length;
                 button.addEventListener("click", () =>
-                    createTransfer(transfer, from.value, to.value, button),
+                    createTransfer(
+                        budgetId,
+                        transfer,
+                        from.value,
+                        to.value,
+                        button,
+                    ),
                 );
                 row.append(
                     document.createElement("td"),
