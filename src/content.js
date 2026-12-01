@@ -284,6 +284,7 @@ const showCategoryGroups = async ({ attach = true } = {}) => {
     };
     let accounts = stored.accounts ?? [];
     let categories = stored.categories ?? [];
+    let liveDataError = null;
     try {
         const live = await extensionApi.runtime.sendMessage({
             type: "zcb-load-budget-data",
@@ -299,6 +300,7 @@ const showCategoryGroups = async ({ attach = true } = {}) => {
             live.budget,
         ));
     } catch (error) {
+        liveDataError = error;
         console.warn("ZCB: using cached budget data", error);
     }
 
@@ -345,6 +347,13 @@ const showCategoryGroups = async ({ attach = true } = {}) => {
     }));
 
     loadingState.remove();
+    if (liveDataError) {
+        popup.append(
+            createConfigurationError(
+                `Couldn't refresh budget data (${liveDataError.message}). Showing saved data where available; figures may be out of date.`,
+            ),
+        );
+    }
 
     const hasGroupedAccounts = summaries.some(
         (summary) => summary.accounts.length,
@@ -659,8 +668,11 @@ const addPopupStyles = () => {
             padding: var(--spacing);
         }
         .category-balances-error {
-            color: var(--muted-foreground);
+            border-left: 2px solid var(--destructive, #b91c1c);
+            color: var(--destructive, #b91c1c);
             font-size: var(--text-sm);
+            font-weight: 600;
+            padding: 8px 10px;
         }
     `;
     (document.head || document.documentElement)?.append(style);
